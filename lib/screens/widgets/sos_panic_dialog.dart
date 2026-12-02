@@ -1,17 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../sos/sos_start_screen.dart';
 
 class SosPanicSheet extends StatefulWidget {
   const SosPanicSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => const SosPanicSheet(),
-    );
+    return SosStartScreen.open(context);
   }
 
   @override

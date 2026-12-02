@@ -1,11 +1,11 @@
 {
-    "name": "sober_one",
-    "short_name": "sober_one",
-    "start_url": ".",
+    "name": "SoberOne",
+    "short_name": "SoberOne",
+    "start_url": "/",
     "display": "standalone",
     "background_color": "#F8FAFC",
     "theme_color": "#0C3C60",
-    "description": "A new Flutter project.",
+    "description": "SoberOne — Personal recovery companion, daily check-ins, SOS tools, support, and community.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

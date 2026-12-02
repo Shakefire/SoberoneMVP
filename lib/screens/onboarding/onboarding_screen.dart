@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/onboarding_provider.dart';
+import '../../providers/sobriety_provider.dart';
 import '../../screens/main_navigation_screen.dart';
+import '../auth/login_screen.dart';
+import '../auth/sign_up_screen.dart';
 import 'widgets/onboarding_widgets.dart';
-import 'widgets/privacy_consent_sheet.dart';
 import 'steps/step0_substances.dart';
 import 'steps/step1_goal.dart';
 import 'steps/step2_frequency.dart';
@@ -17,283 +19,250 @@ import 'steps/step6_about_you.dart';
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
 
-  void _onGetStarted(BuildContext context) {
-    PrivacyConsentSheet.show(
-      context,
-      onAccepted: () {
-        Navigator.of(context).push(
-          PageRouteBuilder(
-            pageBuilder: (context2, a1, a2) => ChangeNotifierProvider(
-              create: (_) => OnboardingProvider(),
-              child: const _OnboardingFlow(),
-            ),
-            transitionsBuilder: (context2, animation, a2, child) =>
-                FadeTransition(opacity: animation, child: child),
-            transitionDuration: const Duration(milliseconds: 220),
-          ),
-        );
-      },
+  void _onSignIn(BuildContext context) {
+    Navigator.of(context).push(LoginScreen.route());
+  }
+
+  void _onCreateAccount(BuildContext context) {
+    Navigator.of(context).push(SignUpScreen.route());
+  }
+
+  void _onExploreGuest(BuildContext context) {
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        pageBuilder: (c2, a1, a2) => const MainNavigationScreen(),
+        transitionsBuilder: (c2, animation, a2, child) =>
+            FadeTransition(opacity: animation, child: child),
+        transitionDuration: const Duration(milliseconds: 280),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: AppTheme.lightTheme,
-      child: Scaffold(
-        backgroundColor: AppColors.softSurfaceGray,
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 28.0, vertical: 20.0),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight - 40 > 0
-                        ? constraints.maxHeight - 40
-                        : 0,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 480),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const SizedBox(height: 16),
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
-                          // App Icon Branding with soft shadow
-                          Container(
-                            width: 110,
-                            height: 110,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(26),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primaryBlue
-                                      .withValues(alpha: 0.12),
-                                  offset: const Offset(0, 8),
-                                  blurRadius: 24,
-                                  spreadRadius: 2,
-                                ),
-                              ],
+    final backgroundColor =
+        isDark ? AppColors.backgroundDark : AppColors.warmNeutralSurface;
+    final headingColor =
+        isDark ? AppColors.textPrimaryDark : AppColors.primaryBlue;
+    final bodyColor =
+        isDark ? AppColors.textSecondaryDark : AppColors.slateText;
+    final primaryButtonColor =
+        isDark ? AppColors.secondary : AppColors.primaryBlue;
+    final secondaryButtonBg =
+        isDark ? AppColors.surfaceDark : const Color(0xFFE7ECF0);
+    final secondaryButtonFg =
+        isDark ? AppColors.textPrimaryDark : AppColors.primaryBlue;
+    final guestTextColor =
+        isDark ? AppColors.accentCyan : AppColors.primaryBlue;
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            const verticalPadding = 24.0;
+            final minBodyHeight =
+                (constraints.maxHeight - verticalPadding * 2)
+                    .clamp(0.0, double.infinity);
+
+            return SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24.0,
+                vertical: verticalPadding,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: minBodyHeight),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Prominent existing SoberOne logo (no decorative box or shadow)
+                        Image.asset(
+                          'assets/images/icon.png',
+                          width: 84,
+                          height: 84,
+                          fit: BoxFit.contain,
+                          semanticLabel: 'SoberOne logo',
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'SOBERONE',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: headingColor,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 3.0,
+                          ),
+                        ),
+
+                        const SizedBox(height: 36),
+
+                        // Main Heading (36px, bold, strong contrast)
+                        Text(
+                          'A better day starts here.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.displayLarge?.copyWith(
+                            color: headingColor,
+                            fontSize: 36,
+                            height: 1.15,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.9,
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // Supporting Copy (18px, comfortable line height)
+                        Text(
+                          'Support for your recovery, one step at a time.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: bodyColor,
+                            fontSize: 18,
+                            height: 1.45,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+
+                        const SizedBox(height: 44),
+
+                        // 1. Primary CTA — Sign in (solid deep brand colour)
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: () => _onSignIn(context),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: primaryButtonColor,
+                              foregroundColor: AppColors.baseWhite,
+                              minimumSize: const Size(double.infinity, 58),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 16,
+                              ),
+                              elevation: 0,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
                             ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(26),
-                              child: Image.asset(
-                                'assets/images/icon.png',
-                                fit: BoxFit.cover,
+                            child: Text(
+                              'Sign in',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: AppColors.baseWhite,
+                                fontSize: 16.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.2,
                               ),
                             ),
                           ),
+                        ),
 
-                          const SizedBox(height: 32),
+                        const SizedBox(height: 14),
 
-                          // Main Welcome Title
-                          const Text(
-                            'First of all, congrats!',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColors.primaryBlue,
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.5,
+                        // 2. Secondary CTA — Create account (soft contrasting brand surface)
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: () => _onCreateAccount(context),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: secondaryButtonBg,
+                              foregroundColor: secondaryButtonFg,
+                              minimumSize: const Size(double.infinity, 58),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 16,
+                              ),
+                              elevation: 0,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: Text(
+                              'Create account',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: secondaryButtonFg,
+                                fontSize: 16.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.2,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 12),
+                        ),
 
-                          // Subtitle with 145% line height
-                          const Text(
-                            "You've just taken a big step on the path to\nsobriety and lifelong recovery.",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColors.slateText,
-                              fontSize: 15,
-                              height: 1.45,
-                              fontWeight: FontWeight.w400,
+                        const SizedBox(height: 18),
+
+                        // 3. Third action — Explore without an account (simple text action)
+                        TextButton(
+                          onPressed: () => _onExploreGuest(context),
+                          style: TextButton.styleFrom(
+                            foregroundColor: guestTextColor,
+                            minimumSize: const Size(double.infinity, 48),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-
-                          const SizedBox(height: 36),
-
-                          // Get Started Primary CTA
-                          OnboardingButton(
-                            label: 'Get Started',
-                            onPressed: () => _onGetStarted(context),
-                          ),
-
-                          const SizedBox(height: 24),
-
-                          const Text(
-                            'Returning user with data to restore?',
-                            style: TextStyle(
-                              color: AppColors.slateText,
-                              fontSize: 14,
+                          child: Text(
+                            'Explore without an account',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: guestTextColor,
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-
-                          const SizedBox(height: 12),
-
-                          // High-Contrast Sign In Button
-                          SizedBox(
-                            width: double.infinity,
-                            height: 54,
-                            child: OutlinedButton(
-                              onPressed: () => _showSignInSheet(context),
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColors.baseWhite,
-                                foregroundColor: AppColors.primaryBlue,
-                                side: const BorderSide(
-                                  color: AppColors.primaryBlue,
-                                  width: 2.0,
-                                ),
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 24),
-                              ),
-                              child: const Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.login_rounded,
-                                    size: 20,
-                                    color: AppColors.primaryBlue,
-                                  ),
-                                  SizedBox(width: 10),
-                                  Text(
-                                    'Sign In',
-                                    style: TextStyle(
-                                      color: AppColors.primaryBlue,
-                                      fontSize: 16.5,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.2,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(height: 16),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
-    );
-  }
-
-  void _showSignInSheet(BuildContext context) {
-    final emailController = TextEditingController();
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Theme(
-          data: AppTheme.lightTheme,
-          child: Container(
-            padding: EdgeInsets.fromLTRB(
-              24,
-              24,
-              24,
-              MediaQuery.of(ctx).viewInsets.bottom + 24,
-            ),
-          decoration: const BoxDecoration(
-            color: AppColors.baseWhite,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x1A000000),
-                offset: Offset(0, -4),
-                blurRadius: 20,
-              ),
-            ],
-          ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.borderLightGray,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Welcome Back',
-                    style: TextStyle(
-                      color: AppColors.primaryBlue,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Sign in to restore your sobriety milestones and personal journal.',
-                    style: TextStyle(
-                      color: AppColors.slateText,
-                      fontSize: 14,
-                      height: 1.45,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  TactileTextInput(
-                    label: 'Email Address',
-                    hint: 'you@example.com',
-                    controller: emailController,
-                  ),
-                  const SizedBox(height: 22),
-                  OnboardingButton(
-                    label: 'Restore & Continue',
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      Navigator.of(context).pushReplacement(
-                        PageRouteBuilder(
-                          pageBuilder: (c2, a1, a2) =>
-                              const MainNavigationScreen(),
-                          transitionsBuilder: (c2, animation, a2, child) =>
-                              FadeTransition(opacity: animation, child: child),
-                          transitionDuration: const Duration(milliseconds: 350),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }
 
 /// The 7-step onboarding flow with Segmented Progress Bar and Shared X-Axis Transitions.
-class _OnboardingFlow extends StatelessWidget {
-  const _OnboardingFlow();
+class OnboardingFlowScreen extends StatelessWidget {
+  const OnboardingFlowScreen({super.key});
 
   void _navigateToHome(BuildContext context) {
+    final onboarding = context.read<OnboardingProvider>().state;
+    try {
+      final sobriety = context.read<SobrietyProvider>();
+      final startDate =
+          onboarding.startWhen == StartWhen.chooseDate &&
+                  onboarding.customStartDate != null
+              ? onboarding.customStartDate!
+              : DateTime.now();
+      final reasons = onboarding.lifeGoals.map((g) => g.label).toList();
+      sobriety.applyOnboardingSetup(
+        substances: onboarding.selectedSubstances,
+        startDate: startDate,
+        reasons: reasons,
+        country: onboarding.country,
+      );
+    } on ProviderNotFoundException {
+      // Standalone test mounts without SobrietyProvider.
+    }
+
     Navigator.of(context).pushAndRemoveUntil(
       PageRouteBuilder(
         pageBuilder: (c2, a1, a2) => const MainNavigationScreen(),

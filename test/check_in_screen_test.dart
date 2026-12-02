@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sober_one/models/check_in.dart';
 import 'package:sober_one/providers/check_in_provider.dart';
 import 'package:sober_one/screens/tracker/check_in_screen.dart';
 
 void main() {
-  Widget createTestWidget() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  Widget createTestWidget(CheckInProvider provider) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => CheckInProvider()),
+        ChangeNotifierProvider<CheckInProvider>.value(value: provider),
       ],
       child: const MaterialApp(
         home: CheckInScreen(),
@@ -16,105 +22,101 @@ void main() {
     );
   }
 
-  testWidgets('CheckInScreen renders all 6 sections correctly according to design specs',
+  testWidgets('CheckInScreen shows streamlined mood selection with 3-second CTA',
       (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.0;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(createTestWidget());
+    final provider = CheckInProvider();
+    await tester.pumpWidget(createTestWidget(provider));
     await tester.pumpAndSettle();
 
-    // 1. Top App Bar: back arrow & title "Daily Check-In"
-    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
     expect(find.text('Daily Check-In'), findsOneWidget);
-
-    // 2. Mood Section
     expect(find.text('How are you feeling today?'), findsOneWidget);
-    expect(
-      find.text('Check in honestly with your emotional baseline.'),
-      findsOneWidget,
-    );
     expect(find.text('Great'), findsOneWidget);
     expect(find.text('Good'), findsOneWidget);
     expect(find.text('Neutral'), findsOneWidget);
     expect(find.text('Low'), findsOneWidget);
     expect(find.text('Struggling'), findsOneWidget);
+    expect(find.text('Check in'), findsOneWidget);
 
-    // 3. Craving Intensity Section
-    expect(find.text('Craving Intensity'), findsOneWidget);
-    expect(find.text('2 / 10'), findsOneWidget);
-    expect(find.text('Very mild or non-existent cravings.'), findsOneWidget);
-    expect(find.byType(Slider), findsOneWidget);
+    // Bulky fields are removed
+    expect(find.text('Craving Intensity'), findsNothing);
+    expect(find.text('Journal Reflections'), findsNothing);
+    expect(find.text('Gratitude of the Day'), findsNothing);
 
-    // 4. Triggers Section (Wrapping Flexbox with checkmarks for selected)
-    expect(find.text('Were you triggered by anything?'), findsOneWidget);
-    expect(
-      find.text('Select any triggers that influenced you today.'),
-      findsOneWidget,
-    );
-    expect(find.text('Social Gathering'), findsOneWidget);
-    expect(find.text('Fatigue / Exhaustion'), findsOneWidget);
-    expect(find.text('Stress'), findsOneWidget);
-    // Initial selection should have checkmark icons
-    expect(find.byIcon(Icons.check_rounded), findsNWidgets(2));
-
-    // 5. Journal & Gratitude Sections
-    expect(find.text('Journal Reflections'), findsOneWidget);
-    expect(
-      find.text('Attended a work dinner... feeling grounded and proud of staying true to my goals.'),
-      findsOneWidget,
-    );
-    expect(find.text('Gratitude of the Day'), findsOneWidget);
-    expect(
-      find.text('Grateful for supportive friends... and waking up with a clear mind.'),
-      findsOneWidget,
-    );
-
-    // 6. Fixed Action Button (Bottom Anchor)
-    expect(find.text("Save Today's Check-in"), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    provider.dispose();
   });
 
-  testWidgets('Toggling mood and triggers updates selection state correctly',
+  testWidgets('Fast check-in: tapping mood -> Check in -> No saves immediately',
       (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.0;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(createTestWidget());
+    final provider = CheckInProvider();
+    await tester.pumpWidget(createTestWidget(provider));
     await tester.pumpAndSettle();
 
-    // Select "Great" mood
     await tester.tap(find.text('Great'));
     await tester.pumpAndSettle();
 
-    // Toggle a trigger (tap "Stress")
-    await tester.tap(find.text('Stress'));
+    await tester.tap(find.text('Check in'));
     await tester.pumpAndSettle();
 
-    // Now 3 checkmarks should be visible
-    expect(find.byIcon(Icons.check_rounded), findsNWidgets(3));
+    expect(find.text('Any triggers today?'), findsOneWidget);
+    await tester.tap(find.text('No, check in now'));
+    await tester.pumpAndSettle();
+
+    expect(provider.todayCheckIn?.mood, MoodLevel.great);
+    expect(provider.todayCheckIn?.triggers, isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+    provider.dispose();
   });
 
-  testWidgets('Tapping Save Today\'s Check-in triggers save action',
+  testWidgets('Trigger popup: Yes allows selecting & adding a new custom trigger',
       (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.0;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(createTestWidget());
+    final provider = CheckInProvider();
+    await tester.pumpWidget(createTestWidget(provider));
     await tester.pumpAndSettle();
 
-    final saveButton = find.text("Save Today's Check-in");
-    expect(saveButton, findsOneWidget);
-
-    await tester.tap(saveButton);
+    await tester.tap(find.text('Low'));
     await tester.pumpAndSettle();
 
-    // SnackBar should be displayed
-    expect(find.text('Check-in saved! Keep up the incredible work.'), findsOneWidget);
+    await tester.tap(find.text('Check in'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Yes, select triggers'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select triggers'), findsOneWidget);
+    await tester.tap(find.text('Stress'));
+    await tester.pump();
+
+    // Add a custom trigger
+    await tester.ensureVisible(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'Late night');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Complete Check-in'));
+    await tester.tap(find.text('Complete Check-in'));
+    await tester.pumpAndSettle();
+
+    expect(provider.todayCheckIn?.mood, MoodLevel.low);
+    expect(provider.todayCheckIn?.triggers, containsAll(['Stress', 'Late night']));
+
+    await tester.pumpWidget(const SizedBox());
+    provider.dispose();
   });
 }

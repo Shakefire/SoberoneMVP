@@ -114,7 +114,9 @@ class _PrivacyConsentSheetState extends State<PrivacyConsentSheet> {
               const SizedBox(height: 14),
 
               // Policy links
-              Row(
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: 6,
                 children: [
                   _LinkText(label: 'Privacy Policy', onTap: () {}),
                   const Text(

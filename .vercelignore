@@ -1,0 +1,16 @@
+# Exclude local tool caches and non-web native build directories from Vercel CLI uploads
+.dart_tool/
+.idea/
+.vercel/
+.git/
+build/
+coverage/
+android/
+ios/
+linux/
+macos/
+windows/
+backend/
+soberone-website/
+ezgif-*.gif
+*.iml

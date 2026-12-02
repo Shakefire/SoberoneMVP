@@ -539,7 +539,7 @@ class TrackerSelectionDrawer extends StatelessWidget {
                           : const Icon(Icons.chevron_right_rounded,
                               color: AppColors.slateMuted),
                       onTap: () {
-                        sobriety.updateProfile(habitName: item);
+                        sobriety.switchTracker(item);
                         Navigator.pop(sheetCtx);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
